@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CuanCek — Kalkulator Profit Marketplace &amp; Nota WA UMKM</title>
+  <meta name="description" content="Hitung laba bersih Shopee, TikTok Shop, Tokopedia anti boncos. Lengkap dengan Reverse Pricing & Generator Nota WA Instan untuk UMKM." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">Rp</div>
+        <div>
+          <span class="brand-name">CuanCek</span>
+          <span class="brand-badge" id="planBadge">GRATIS</span>
+        </div>
+      </div>
+      <button class="btn-pro-header" id="openProModalBtn" type="button">
+        ⚡ Upgrade Pro
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero-strip">
+      <h1>Jualan Laris Jangan Sampai Boncos.</h1>
+      <p>Hitung potongan admin marketplace, tentukan harga jual anti-rugi, dan buat nota WhatsApp dalam hitungan detik.</p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Fitur CuanCek">
+      <button class="tab-btn active" data-tab="calc" role="tab" aria-selected="true">📊 Hitung Profit</button>
+      <button class="tab-btn" data-tab="reverse" role="tab" aria-selected="false">🎯 Cari Harga Jual</button>
+      <button class="tab-btn" data-tab="invoice" role="tab" aria-selected="false">🧾 Nota WA Instan</button>
+      <button class="tab-btn" data-tab="saved" role="tab" aria-selected="false">💾 Produk (<span id="savedCount">0</span>)</button>
+    </nav>
+
+    <!-- TAB 1: KALKULATOR PROFIT -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Data Produk &amp; Biaya</h2>
+            <span class="hint">Pilih preset platform</span>
+          </div>
+
+          <div class="platform-pills" id="platformPills">
+            <button type="button" class="pill active" data-platform="shopee">Shopee</button>
+            <button type="button" class="pill" data-platform="tiktok">TikTok Shop</button>
+            <button type="button" class="pill" data-platform="tokopedia">Tokopedia</button>
+            <button type="button" class="pill" data-platform="wa">Jual WA / Offline</button>
+          </div>
+
+          <div class="form-group">
+            <label for="prodName">Nama Produk (opsional)</label>
+            <input type="text" id="prodName" placeholder="Contoh: Hijab Pashmina Silk" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="hpp">Modal / HPP (Rp)</label>
+              <input type="number" id="hpp" value="45000" min="0" step="500" />
+            </div>
+            <div class="form-group">
+              <label for="sellPrice">Harga Jual (Rp)</label>
+              <input type="number" id="sellPrice" value="79000" min="0" step="500" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adminPct">Biaya Admin (%)</label>
+              <input type="number" id="adminPct" value="8.0" min="0" max="100" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label for="servicePct">Gratis Ongkir / Layanan (%)</label>
+              <input type="number" id="servicePct" value="4.5" min="0" max="100" step="0.1" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="affiliatePct">Komisi Affiliate / Iklan (%)</label>
+              <input type="number" id="affiliatePct" value="5.0" min="0" max="100" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label for="packingCost">Packing &amp; Operasional (Rp)</label>
+              <input type="number" id="packingCost" value="2500" min="0" step="500" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="promoDisc">Voucher / Diskon Toko (Rp)</label>
+              <input type="number" id="promoDisc" value="0" min="0" step="500" />
+            </div>
+            <div class="form-group">
+              <label for="dailyGoal">Target Cuan/Hari (Rp)</label>
+              <input type="number" id="dailyGoal" value="100000" min="1000" step="10000" />
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-secondary" id="saveProdBtn">💾 Simpan Produk</button>
+            <button type="button" class="btn-ghost" id="resetCalcBtn">Reset</button>
+          </div>
+        </div>
+
+        <div class="card result-card">
+          <div class="card-header">
+            <h2>Hasil Analisis Profit</h2>
+            <span class="status-badge" id="marginStatus">SEHAT</span>
+          </div>
+
+          <div class="profit-hero">
+            <div class="profit-label">Laba Bersih per 1 Pcs</div>
+            <div class="profit-value" id="netProfitVal">Rp 0</div>
+            <div class="profit-sub">Margin Bersih: <strong id="netMarginPct">0%</strong> dari harga jual</div>
+          </div>
+
+          <div class="target-box" id="targetBox">
+            <span class="target-icon">🎯</span>
+            <div id="targetText">Untuk untung Rp 100.000/hari, jual <strong>0 pcs/hari</strong>.</div>
+          </div>
+
+          <div class="breakdown">
+            <h3>Rincian Pemasukan &amp; Potongan</h3>
+            <div class="bar-track" id="breakdownBar" aria-hidden="true"></div>
+            <ul class="breakdown-list" id="breakdownList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REVERSE PRICING -->
+    <section id="tab-reverse" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Cari Harga Jual Ideal</h2>
+            <span class="hint">Anti boncos</span>
+          </div>
+          <p class="card-desc">Masukkan modal dan target untung bersih yang kamu mau. CuanCek hitung harga jual minimal setelah potongan marketplace.</p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="revHpp">Modal / HPP (Rp)</label>
+              <input type="number" id="revHpp" value="45000" min="0" step="500" />
+            </div>
+            <div class="form-group">
+              <label for="revPacking">Biaya Packing (Rp)</label>
+              <input type="number" id="revPacking" value="2500" min="0" step="500" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="revProfit">Target Untung Bersih (Rp)</label>
+              <input type="number" id="revProfit" value="15000" min="0" step="500" />
+            </div>
+            <div class="form-group">
+              <label for="revFeePct">Total Potongan Platform (%)</label>
+              <input type="number" id="revFeePct" value="17.5" min="0" max="90" step="0.5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card result-card">
+          <div class="card-header">
+            <h2>Rekomendasi Harga Jual</h2>
+          </div>
+
+          <div class="profit-hero">
+            <div class="profit-label">Harga Jual Minimal (Nett)</div>
+            <div class="profit-value" id="revPriceVal">Rp 0</div>
+            <div class="profit-sub">Jika dipasang di bawah angka ini, untungmu tergerus.</div>
+          </div>
+
+          <div class="promo-grid">
+            <div class="promo-item">
+              <span>Harga Coret Diskon 10%</span>
+              <strong id="revCoret10">Rp 0</strong>
+            </div>
+            <div class="promo-item">
+              <span>Harga Coret Diskon 20%</span>
+              <strong id="revCoret20">Rp 0</strong>
+            </div>
+            <div class="promo-item">
+              <span>Harga Coret Diskon 30%</span>
+              <strong id="revCoret30">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="compare-box">
+            <div class="compare-head">
+              <h3>Bandingkan 4 Platform Sekaligus</h3>
+              <span class="pro-tag" id="compareProTag">PRO</span>
+            </div>
+            <div id="compareTableWrap" class="compare-table-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NOTA WA INSTAN -->
+    <section id="tab-invoice" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Buat Nota / Invoice WA</h2>
+            <span class="hint">Siap kirim</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="invStore">Nama Toko</label>
+              <input type="text" id="invStore" value="Toko Berkah Jaya" />
+            </div>
+            <div class="form-group">
+              <label for="invPhone">No. WA Toko</label>
+              <input type="text" id="invPhone" value="0812-3456-7890" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="invBuyer">Nama Pembeli</label>
+              <input type="text" id="invBuyer" value="Kak Rina" />
+            </div>
+            <div class="form-group">
+              <label for="invStatus">Status Pembayaran</label>
+              <select id="invStatus">
+                <option value="LUNAS">✅ LUNAS</option>
+                <option value="BELUM BAYAR">⏳ BELUM BAYAR</option>
+                <option value="COD">📦 COD (Bayar di Tempat)</option>
+                <option value="DP 50%">💳 DP 50%</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="items-section">
+            <div class="items-header">
+              <label>Daftar Barang</label>
+              <button type="button" class="btn-small" id="addInvItemBtn">+ Tambah Item</button>
+            </div>
+            <div id="invItemsList"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="invShipping">Ongkos Kirim (Rp)</label>
+              <input type="number" id="invShipping" value="12000" min="0" step="1000" />
+            </div>
+            <div class="form-group">
+              <label for="invDiscount">Diskon (Rp)</label>
+              <input type="number" id="invDiscount" value="0" min="0" step="1000" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card result-card">
+          <div class="card-header">
+            <h2>Preview Nota</h2>
+            <span class="hint" id="invWatermarkHint">Watermark Gratis</span>
+          </div>
+
+          <canvas id="invoiceCanvas" width="720" height="860" class="invoice-canvas"></canvas>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="downloadInvBtn">⬇️ Download Gambar (PNG)</button>
+            <button type="button" class="btn-secondary" id="copyWaTextBtn">📋 Copy Teks WA</button>
+          </div>
+          <p class="copy-feedback" id="copyFeedback"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRODUK TERSIMPAN -->
+    <section id="tab-saved" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Daftar Produk Tersimpan</h2>
+            <p class="card-desc">Bandingkan margin semua produkmu. Gratis maksimal 3 produk; Pro unlimited + Export CSV.</p>
+          </div>
+          <button type="button" class="btn-secondary" id="exportCsvBtn">📥 Export CSV</button>
+        </div>
+        <div id="savedList" class="saved-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>© 2026 <strong id="footerBrand">CuanCek</strong> — Dibuat untuk Seller &amp; UMKM Indonesia.</p>
+  </footer>
+
+  <!-- MODAL UPGRADE PRO -->
+  <div class="modal-backdrop" id="proModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+      <button class="modal-close" id="closeProModalBtn" type="button" aria-label="Tutup">✕</button>
+      <div class="modal-badge">⚡ CuanCek PRO</div>
+      <h2 id="proModalTitle">Buka Semua Fitur Bisnis</h2>
+      <p class="modal-price"><strong id="modalPriceText">Rp 35.000</strong> <span id="modalPricePeriod">Sekali Bayar (Lifetime)</span></p>
+
+      <ul class="pro-benefits">
+        <li>✅ Hapus watermark di Gambar Nota WA</li>
+        <li>✅ Bandingkan harga jual 4 marketplace sekaligus</li>
+        <li>✅ Simpan produk unlimited &amp; Export CSV Excel</li>
+        <li>✅ Hemat waktu &amp; hindari rugi jutaan rupiah dari salah hitung admin</li>
+      </ul>
+
+      <div class="modal-actions">
+        <a id="payLinkBtn" href="https://lynk.id/" target="_blank" rel="noopener noreferrer" class="btn-primary full-width">
+          💳 Bayar via QRIS / Lynk.id
+        </a>
+        <a id="waConfirmBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary full-width">
+          💬 Konfirmasi &amp; Minta Kode via WA
+        </a>
+      </div>
+
+      <div class="activate-box">
+        <label for="proCodeInput">Sudah punya kode aktivasi?</label>
+        <div class="activate-row">
+          <input type="text" id="proCodeInput" placeholder="Masukkan kode (cth: CUANPRO2026)" />
+          <button type="button" class="btn-primary" id="activateProBtn">Aktifkan</button>
+        </div>
+        <p class="activate-msg" id="activateMsg"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
